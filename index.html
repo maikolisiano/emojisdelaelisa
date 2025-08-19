@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Proyecto elisauria</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      background: #ece5dd; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      height: 100vh; 
+      margin: 0; 
+    }
+    .chat-container { 
+      width: 400px; 
+      height: 600px; 
+      background: #fff; 
+      border-radius: 10px; 
+      box-shadow: 0 0 5px rgba(0,0,0,0.2); 
+      display: flex; 
+      flex-direction: column; 
+      overflow: hidden; 
+      position: relative;
+    }
+    .messages { 
+      flex: 1; 
+      padding: 10px; 
+      overflow-y: auto; 
+      display: flex; 
+      flex-direction: column; 
+    }
+    .message { 
+      margin: 5px 0; 
+      padding: 8px 12px; 
+      border-radius: 15px; 
+      max-width: 70%; 
+      word-wrap: break-word; 
+      display: inline-block; 
+      line-height: 1.4; 
+    }
+    .sent { 
+      background: #dcf8c6; 
+      align-self: flex-end; 
+    }
+    .received { 
+      background: #f1f0f0; 
+      align-self: flex-start; 
+    }
+    .meta { 
+      font-size: 10px; 
+      color: gray; 
+      text-align: right; 
+      margin-top: 4px; 
+    }
+    .ticks { 
+      font-size: 12px; 
+      margin-left: 3px; 
+    }
+    .input-area { 
+      display: flex; 
+      padding: 10px; 
+      border-top: 1px solid #ddd; 
+      align-items: center; 
+      position: relative; 
+      background: white;
+      z-index: 5;
+    }
+    .emoji-btn { 
+      background: none; 
+      border: none; 
+      font-size: 20px; 
+      cursor: pointer; 
+      margin-right: 5px; 
+    }
+    .input-box { 
+      flex: 1; 
+      min-height: 30px; 
+      padding: 8px; 
+      border: 1px solid #ccc; 
+      border-radius: 20px; 
+      outline: none; 
+      display: flex; 
+      align-items: center; 
+      flex-wrap: wrap; 
+    }
+    .send { 
+      margin-left: 5px; 
+      border: none; 
+      background: #25d366; 
+      color: white; 
+      padding: 8px 15px; 
+      border-radius: 20px; 
+      cursor: pointer; 
+    }
+    /* Panel de emojis flotante tipo WhatsApp */
+    .emoji-picker { 
+      position: absolute; 
+      bottom: 60px; 
+      left: 0; 
+      width: 100%; 
+      height: 200px; 
+      background: #fff; 
+      border-top: 1px solid #ccc; 
+      display: none; 
+      flex-wrap: wrap; 
+      gap: 10px; 
+      padding: 15px; 
+      overflow-y: auto; 
+      z-index: 10;
+    }
+    .emoji-picker img {
+      filter: brightness(1.2);  
+      width: 35px; 
+      height: 35px; 
+      cursor: pointer; 
+    }
+    /* Emojis en mensajes y en input */
+    .message img, 
+    .input-box img { 
+      width: 22px; 
+      height: 22px; 
+      vertical-align: middle; 
+      margin: 0 2px; 
+    }
+.messages img,
+#messageInput img {
+  filter: brightness(1.2); /* 1 = normal, >1 más brillante */
+  opacity: 1 !important;
+  image-rendering: auto;
+  max-height: 20px;
+  width: auto;
+  vertical-align: middle;
+}
+
+.emoji-picker img,
+#messageInput img,
+.messages img {
+  width: 32px;        /* ancho máximo estándar */
+  height: 32px;       /* alto máximo estándar */
+  object-fit: contain; /* mantiene proporciones */
+  vertical-align: middle;
+}
+
+
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="messages" id="messages"></div>
+
+    <!-- Panel de emojis flotante -->
+    <div class="emoji-picker" id="emojiPicker">
+    </div>
+
+    <!-- Barra de entrada -->
+    <div class="input-area">
+      <button class="emoji-btn" id="emojiToggle">😊</button>
+      <div id="messageInput" class="input-box" contenteditable="true"></div>
+      <button class="send" onclick="sendMessage()">Enviar</button>
+    </div>
+  </div>
+
+  <script>
+  const messages = document.getElementById("messages");
+  const input = document.getElementById("messageInput");
+  const emojiPicker = document.getElementById("emojiPicker");
+  const emojiToggle = document.getElementById("emojiToggle");
+
+  function getTime() {
+    const now = new Date();
+    return now.getHours().toString().padStart(2,"0") + ":" + now.getMinutes().toString().padStart(2,"0");
+  }
+
+  function sendMessage() {
+    if (input.innerHTML.trim() === "") return;
+    const sent = document.createElement("div");
+    sent.className = "message sent";
+    sent.innerHTML = `<div>${input.innerHTML}</div><div class="meta">${getTime()} <span class="ticks">✔✔</span></div>`;
+    messages.appendChild(sent);
+    input.innerHTML = "";
+    messages.scrollTop = messages.scrollHeight;
+
+    // Respuesta simulada
+    setTimeout(() => {
+      const received = document.createElement("div");
+      received.className = "message received";
+      received.innerHTML = `<div>Hola<img src="emojis/emoji26.png"></div><div class="meta">${getTime()}</div>`;
+      messages.appendChild(received);
+      messages.scrollTop = messages.scrollHeight;
+    }, 1000);
+  }
+
+  // Mostrar/ocultar panel de emojis
+  emojiToggle.addEventListener("click", () => {
+    emojiPicker.style.display = emojiPicker.style.display === "flex" ? "none" : "flex";
+  });
+  // 🚀 Cerrar panel de emojis al hacer click en la barra de mensaje
+  input.addEventListener("click", () => {
+    if (emojiPicker.style.display === "flex") {
+      emojiPicker.style.display = "none";
+    }
+  });
+  // Generar automáticamente emojis del 1 al 60
+for (let i = 1; i <= 60; i++) {
+  const img = document.createElement("img");
+  img.src = `emojis/emoji${i}.png`; // cambia según tus nombres
+  img.alt = `emoji${i}`;
+  img.addEventListener("click", () => {
+    input.innerHTML += `<img src="${img.src}" alt="emoji">`;
+  });
+  emojiPicker.appendChild(img);
+}
+
+</script>
